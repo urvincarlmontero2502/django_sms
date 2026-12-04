@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Django SMS Dispatcher</title>
+    <link rel="stylesheet" href="{% static 'sms_app/css/styles.css' %}">
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <h1>SMS Dispatcher</h1>
+            <p class="subtitle">Send SMS notifications via Twilio using Django.</p>
+        </header>
+
+        {% if messages %}
+            <section class="alerts" aria-live="polite">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        <form method="post" novalidate class="sms-form">
+            {% csrf_token %}
+
+            <div class="field-group">
+                <label for="{{ form.recipient_phone.id_for_label }}">{{ form.recipient_phone.label }}</label>
+                {{ form.recipient_phone }}
+                {% if form.recipient_phone.errors %}
+                    <div class="field-error">{{ form.recipient_phone.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="field-group">
+                <div class="label-row">
+                    <label for="{{ form.message_body.id_for_label }}">{{ form.message_body.label }}</label>
+                    <span id="char-counter" class="char-counter">0 / 1600</span>
+                </div>
+                {{ form.message_body }}
+                {% if form.message_body.errors %}
+                    <div class="field-error">{{ form.message_body.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn-submit">Send SMS</button>
+        </form>
+
+        {% if last_result %}
+            <section class="status-panel">
+                <h2>Latest Dispatch Status</h2>
+                <p><strong>State:</strong> {{ last_result.status_label }}</p>
+                <p><strong>Details:</strong> {{ last_result.detail }}</p>
+            </section>
+        {% endif %}
+
+        <section class="history-panel">
+            <h2>Recent Dispatch History</h2>
+            {% if recent_logs %}
+                <div class="table-wrap">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Recipient</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                                <th>Time (UTC)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_logs %}
+                                <tr>
+                                    <td>{{ log.recipient_phone }}</td>
+                                    <td>{{ log.message_body|truncatechars:45 }}</td>
+                                    <td>
+                                        <span class="badge {% if log.is_submitted %}badge-ok{% else %}badge-fail{% endif %}">
+                                            {{ log.status_label }}
+                                        </span>
+                                    </td>
+                                    <td>{{ log.created_at|date:"M d, H:i" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-note">No SMS dispatch attempts recorded yet.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <script src="{% static 'sms_app/js/counter.js' %}"></script>
+</body>
+</html>
