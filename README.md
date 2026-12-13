@@ -4,8 +4,8 @@ A web application built with Django and Twilio for sending SMS messages with ser
 
 ## Group Members & Responsibilities
 - **Member 1 (Urvin Carl M. Montero):** Django project setup, views, URLs, and core application logic
-- **Member 2:** User interface, forms, validation, and user feedback
-- **Member 3:** SMS provider integration, testing, documentation, and demonstration
+- User interface, forms, validation, and user feedback
+- SMS provider integration, testing, documentation, and demonstration
 
 ## Main Features
 - Recipient phone number and SMS composition form protected by Django CSRF
